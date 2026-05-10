@@ -1,49 +1,48 @@
 package com.aula07.hospital.service;
 
+import com.aula07.hospital.dto.ConvenioRequestDTO;
+import com.aula07.hospital.dto.ConvenioResponseDTO;
+import com.aula07.hospital.exception.RegraNegocioException;
 import com.aula07.hospital.model.Convenio;
 import com.aula07.hospital.repository.ConvenioRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class ConvenioService {
 
-    private ConvenioRepository repository;
+    private final ConvenioRepository repository;
 
     public ConvenioService(ConvenioRepository repository) {
         this.repository = repository;
     }
 
-    public Convenio salvar(Convenio convenio) {
-        return repository.save(convenio);
+    private Convenio toEntity(ConvenioRequestDTO dto) {
+        Convenio convenio = new Convenio();
+        convenio.setNome(dto.getNome());
+        return convenio;
     }
 
-    public List<Convenio> listarTodos() {
-        return repository.findAll();
+    private ConvenioResponseDTO toDTO(Convenio convenio) {
+        return ConvenioResponseDTO.builder()
+                .nome(convenio.getNome())
+                .build();
     }
 
-    public Convenio buscarPorId(Long id) {
-        return repository.findById(id).orElse(null);
+    public ConvenioResponseDTO salvar(ConvenioRequestDTO dto) {
+
+        Convenio convenio = toEntity(dto);
+
+        Convenio salvo = repository.save(convenio);
+
+        return toDTO(salvo);
     }
 
-    public Convenio atualizar(Long id, Convenio convenio) {
-        Convenio existente = repository.findById(id).orElse(null);
+    public ConvenioResponseDTO buscarPorId(Long id) {
 
-        if (existente != null) {
-            existente.setNome(convenio.getNome());
-            return repository.save(existente);
-        }
+        Convenio convenio = repository.findById(id)
+                .orElseThrow(() ->
+                        new RegraNegocioException("Convênio não encontrado"));
 
-        return null;
-    }
-
-    public boolean deletar(Long id) {
-        try {
-            repository.deleteById(id);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return toDTO(convenio);
     }
 }

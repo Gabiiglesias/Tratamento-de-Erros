@@ -1,49 +1,52 @@
 package com.aula07.hospital.service;
 
+import com.aula07.hospital.dto.ReceitaRequestDTO;
+import com.aula07.hospital.dto.ReceitaResponseDTO;
+import com.aula07.hospital.exception.RegraNegocioException;
 import com.aula07.hospital.model.Receita;
 import com.aula07.hospital.repository.ReceitaRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class ReceitaService {
 
-    private ReceitaRepository repository;
+    private final ReceitaRepository repository;
 
     public ReceitaService(ReceitaRepository repository) {
         this.repository = repository;
     }
 
-    public Receita salvar(Receita receita) {
-        return repository.save(receita);
+    private Receita toEntity(ReceitaRequestDTO dto) {
+
+        Receita receita = new Receita();
+
+        receita.setDescricao(dto.getDescricao());
+
+        return receita;
     }
 
-    public List<Receita> listarTodos() {
-        return repository.findAll();
+    private ReceitaResponseDTO toDTO(Receita receita) {
+
+        return ReceitaResponseDTO.builder()
+                .descricao(receita.getDescricao())
+                .build();
     }
 
-    public Receita buscarPorId(Long id) {
-        return repository.findById(id).orElse(null);
+    public ReceitaResponseDTO salvar(ReceitaRequestDTO dto) {
+
+        Receita receita = toEntity(dto);
+
+        Receita salva = repository.save(receita);
+
+        return toDTO(salva);
     }
 
-    public Receita atualizar(Long id, Receita receita) {
-        Receita existente = repository.findById(id).orElse(null);
+    public ReceitaResponseDTO buscarPorId(Long id) {
 
-        if (existente != null) {
-            existente.setDescricao(receita.getDescricao());
-            return repository.save(existente);
-        }
+        Receita receita = repository.findById(id)
+                .orElseThrow(() ->
+                        new RegraNegocioException("Receita não encontrada"));
 
-        return null;
-    }
-
-    public boolean deletar(Long id) {
-        try {
-            repository.deleteById(id);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return toDTO(receita);
     }
 }

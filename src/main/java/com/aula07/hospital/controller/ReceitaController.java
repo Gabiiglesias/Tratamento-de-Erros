@@ -1,43 +1,29 @@
 package com.aula07.hospital.controller;
 
-import com.aula07.hospital.model.Receita;
+import com.aula07.hospital.dto.ReceitaRequestDTO;
+import com.aula07.hospital.dto.ReceitaResponseDTO;
 import com.aula07.hospital.service.ReceitaService;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/receita")
 public class ReceitaController {
 
-    private ReceitaService service;
+    private final ReceitaService service;
 
     public ReceitaController(ReceitaService service) {
         this.service = service;
     }
 
     @PostMapping
-    public Receita salvar(@RequestBody Receita receita) {
-        return service.salvar(receita);
-    }
+    public ReceitaResponseDTO salvar(@RequestBody ReceitaRequestDTO dto) {
 
-    @GetMapping
-    public List<Receita> listarTodos() {
-        return service.listarTodos();
+        return service.salvar(dto);
     }
 
     @GetMapping("/{id}")
-    public Receita buscarPorId(@PathVariable Long id) {
+    public ReceitaResponseDTO buscarPorId(@PathVariable Long id) {
+
         return service.buscarPorId(id);
-    }
-
-    @PutMapping("/{id}")
-    public Receita atualizar(@PathVariable Long id, @RequestBody Receita receita) {
-        return service.atualizar(id, receita);
-    }
-
-    @DeleteMapping("/{id}")
-    public boolean deletar(@PathVariable Long id) {
-        return service.deletar(id);
     }
 }

@@ -1,49 +1,52 @@
 package com.aula07.hospital.service;
 
+import com.aula07.hospital.dto.ProntuarioRequestDTO;
+import com.aula07.hospital.dto.ProntuarioResponseDTO;
+import com.aula07.hospital.exception.RegraNegocioException;
 import com.aula07.hospital.model.Prontuario;
 import com.aula07.hospital.repository.ProntuarioRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class ProntuarioService {
 
-    private ProntuarioRepository repository;
+    private final ProntuarioRepository repository;
 
     public ProntuarioService(ProntuarioRepository repository) {
         this.repository = repository;
     }
 
-    public Prontuario salvar(Prontuario prontuario) {
-        return repository.save(prontuario);
+    private Prontuario toEntity(ProntuarioRequestDTO dto) {
+
+        Prontuario prontuario = new Prontuario();
+
+        prontuario.setDescricao(dto.getDescricao());
+
+        return prontuario;
     }
 
-    public List<Prontuario> listarTodos() {
-        return repository.findAll();
+    private ProntuarioResponseDTO toDTO(Prontuario prontuario) {
+
+        return ProntuarioResponseDTO.builder()
+                .descricao(prontuario.getDescricao())
+                .build();
     }
 
-    public Prontuario buscarPorId(Long id) {
-        return repository.findById(id).orElse(null);
+    public ProntuarioResponseDTO salvar(ProntuarioRequestDTO dto) {
+
+        Prontuario prontuario = toEntity(dto);
+
+        Prontuario salvo = repository.save(prontuario);
+
+        return toDTO(salvo);
     }
 
-    public Prontuario atualizar(Long id, Prontuario prontuario) {
-        Prontuario existente = repository.findById(id).orElse(null);
+    public ProntuarioResponseDTO buscarPorId(Long id) {
 
-        if (existente != null) {
-            existente.setDescricao(prontuario.getDescricao());
-            return repository.save(existente);
-        }
+        Prontuario prontuario = repository.findById(id)
+                .orElseThrow(() ->
+                        new RegraNegocioException("Prontuário não encontrado"));
 
-        return null;
-    }
-
-    public boolean deletar(Long id) {
-        try {
-            repository.deleteById(id);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return toDTO(prontuario);
     }
 }

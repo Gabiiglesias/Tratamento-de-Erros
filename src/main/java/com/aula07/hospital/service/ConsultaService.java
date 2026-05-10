@@ -1,49 +1,48 @@
 package com.aula07.hospital.service;
 
+import com.aula07.hospital.dto.ConsultaRequestDTO;
+import com.aula07.hospital.dto.ConsultaResponseDTO;
+import com.aula07.hospital.exception.RegraNegocioException;
 import com.aula07.hospital.model.Consulta;
 import com.aula07.hospital.repository.ConsultaRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class ConsultaService {
 
-    private ConsultaRepository repository;
+    private final ConsultaRepository repository;
 
     public ConsultaService(ConsultaRepository repository) {
         this.repository = repository;
     }
 
-    public Consulta salvar(Consulta consulta) {
-        return repository.save(consulta);
+    private Consulta toEntity(ConsultaRequestDTO dto) {
+        Consulta consulta = new Consulta();
+        consulta.setDescricao(dto.getDescricao());
+        return consulta;
     }
 
-    public List<Consulta> listarTodos() {
-        return repository.findAll();
+    private ConsultaResponseDTO toDTO(Consulta consulta) {
+        return ConsultaResponseDTO.builder()
+                .descricao(consulta.getDescricao())
+                .build();
     }
 
-    public Consulta buscarPorId(Long id) {
-        return repository.findById(id).orElse(null);
+    public ConsultaResponseDTO salvar(ConsultaRequestDTO dto) {
+
+        Consulta consulta = toEntity(dto);
+
+        Consulta salva = repository.save(consulta);
+
+        return toDTO(salva);
     }
 
-    public Consulta atualizar(Long id, Consulta consulta) {
-        Consulta existente = repository.findById(id).orElse(null);
+    public ConsultaResponseDTO buscarPorId(Long id) {
 
-        if (existente != null) {
-            existente.setDescricao(consulta.getDescricao());
-            return repository.save(existente);
-        }
+        Consulta consulta = repository.findById(id)
+                .orElseThrow(() ->
+                        new RegraNegocioException("Consulta não encontrada"));
 
-        return null;
-    }
-
-    public boolean deletar(Long id) {
-        try {
-            repository.deleteById(id);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return toDTO(consulta);
     }
 }

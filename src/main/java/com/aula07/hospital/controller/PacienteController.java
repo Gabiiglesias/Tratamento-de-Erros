@@ -17,6 +17,13 @@ public class PacienteController {
 
     @PostMapping
     public PacienteResponseDTO salvar(@RequestBody PacienteRequestDTO dto) {
+
         return service.salvar(dto);
+    }
+
+    @GetMapping("/{id}")
+    public PacienteResponseDTO buscarPorId(@PathVariable Long id) {
+
+        return service.buscarPorId(id);
     }
 }
